@@ -32,7 +32,11 @@ export function rememberListScroll(
   positions.set(listId, { ...position, keptAt: now });
 }
 
-/** The offset to open `listId` at: its kept position, or 0 for the top. */
+/**
+ * The offset to open `listId` at: its kept position, or 0 for the top.
+ * Only reads: a caller may ask while the store still holds the previous
+ * list's articles, and that answer must not cost the kept position.
+ */
 export function recallListScroll(
   listId: string,
   newestArrivalNow: number,
@@ -42,11 +46,7 @@ export function recallListScroll(
   if (!kept) return 0;
   const expired = now - kept.keptAt >= LIST_SCROLL_TTL_MS;
   const hasNewArticles = newestArrivalNow > kept.newestArrival;
-  if (expired || hasNewArticles) {
-    positions.delete(listId);
-    return 0;
-  }
-  return kept.offset;
+  return expired || hasNewArticles ? 0 : kept.offset;
 }
 
 /** The latest `createdAt` among `articles`, or 0 for an empty list. */

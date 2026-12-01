@@ -29,6 +29,12 @@ describe("list scroll memory", () => {
     expect(recallListScroll("all", 101, NOW)).toBe(0);
   });
 
+  it("a recall with newer articles does not discard the kept position", () => {
+    rememberListScroll("all", { offset: 800, newestArrival: 100 }, NOW);
+    recallListScroll("all", 500, NOW);
+    expect(recallListScroll("all", 100, NOW)).toBe(800);
+  });
+
   it("keeps the position when articles only went away", () => {
     rememberListScroll("all", { offset: 800, newestArrival: 100 }, NOW);
     expect(recallListScroll("all", 90, NOW)).toBe(800);
