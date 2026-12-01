@@ -17,6 +17,7 @@ import { collapseSimilarStories } from "@/lib/collapse-similar-stories.ts";
 import { inheritedFolderValue } from "@/core/feeds/folder-tree.ts";
 import { useIsDesktop } from "@/hooks/use-media-query.ts";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh.ts";
+import { useListScrollMemory } from "@/hooks/use-list-scroll-memory.ts";
 import { PullToRefreshIndicator } from "@/components/layout/pull-to-refresh-indicator.tsx";
 import { ArticleListSkeleton } from "@/components/loading/article-list-skeleton.tsx";
 import { SwipeToReadRow } from "./swipe-to-read-row.tsx";
@@ -197,6 +198,13 @@ export function ArticleList({ onArticleSelect }: ArticleListProps) {
     return articles.filter((a) => !a.read || keptRead.has(a.id));
   }, [articles, hideReadArticles, keptRead, selectedArticleId]);
 
+  const recordListScroll = useListScrollMemory(
+    scrollRef,
+    selectedFeedId,
+    articles,
+    visibleArticles.length > 0,
+  );
+
   // Walk the sorted articles through groupArticles(), then flatten each
   // group into a sequence the virtualizer can iterate as uniform rows.
   // Collapsed group → [topArticle, summaryRow]. Expanded group →
@@ -349,7 +357,7 @@ export function ArticleList({ onArticleSelect }: ArticleListProps) {
   // (feeds-page) can rely on ArticleList always owning a scrollable region.
   if (!selectedFeedId) {
     return (
-      <div ref={scrollRef} className={cn("h-full overflow-y-auto", CLEAR_MOBILE_CHROME)}>
+      <div ref={scrollRef} onScroll={recordListScroll} className={cn("h-full overflow-y-auto", CLEAR_MOBILE_CHROME)}>
         <div className="p-2 text-muted-foreground text-sm">
           Select a feed to view articles.
         </div>
@@ -369,7 +377,7 @@ export function ArticleList({ onArticleSelect }: ArticleListProps) {
     // desktop, so the user can't refresh-with-cache-cleared or delete it.
     const showBlank = isLoading && !isRefreshing;
     return (
-      <div ref={scrollRef} className={cn("h-full overflow-y-auto", CLEAR_MOBILE_CHROME)}>
+      <div ref={scrollRef} onScroll={recordListScroll} className={cn("h-full overflow-y-auto", CLEAR_MOBILE_CHROME)}>
         <PullToRefreshIndicator
           pullPx={pullPx}
           isRefreshing={isPullRefreshing}
@@ -393,7 +401,7 @@ export function ArticleList({ onArticleSelect }: ArticleListProps) {
   const totalSize = virtualizer.getTotalSize();
 
   return (
-    <div ref={scrollRef} className={cn("h-full overflow-y-auto relative", CLEAR_MOBILE_CHROME)}>
+    <div ref={scrollRef} onScroll={recordListScroll} className={cn("h-full overflow-y-auto relative", CLEAR_MOBILE_CHROME)}>
       <PullToRefreshIndicator pullPx={pullPx} isRefreshing={isPullRefreshing} />
       <ArticleListControls
         sortMode={articleSortMode}

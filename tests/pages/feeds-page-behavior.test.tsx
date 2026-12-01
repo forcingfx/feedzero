@@ -35,6 +35,7 @@ function ExploreRoute() {
   );
 }
 
+import { forgetListScrolls, rememberListScroll } from "@/lib/list-scroll-memory.ts";
 vi.mock("@/core/storage/db.ts", () => ({
   getArticles: vi.fn().mockResolvedValue({ ok: true, value: [] }),
   getAllArticles: vi.fn().mockResolvedValue({ ok: true, value: [] }),
@@ -143,6 +144,7 @@ function renderPage(route = "/feeds") {
 }
 
 function resetStores() {
+  forgetListScrolls();
   useFeedStore.setState({
     feeds: [],
     selectedFeedId: null,
@@ -393,6 +395,24 @@ describe("FeedsPage behavior — desktop", () => {
     await vi.waitFor(() => {
       expect(currentUrl).toBe("/feeds/feed-1/articles/art-1");
     });
+  });
+
+  // Coming back to a list you were partway down (owner report, 2026-12-01):
+  // opening its first article would scroll the list back to the top to
+  // keep the selection in view, undoing the kept position.
+  it("does not auto-open the first article when the list has a kept scroll position", async () => {
+    const articles = [makeArticle("art-1"), makeArticle("art-2")];
+    useFeedStore.setState({ feeds: [makeFeed("feed-1")] });
+    vi.mocked(db.getArticles).mockResolvedValue({ ok: true, value: articles });
+    rememberListScroll("feed-1", { offset: 900, newestArrival: Number.MAX_SAFE_INTEGER });
+
+    renderPage("/feeds/feed-1");
+
+    await vi.waitFor(() => {
+      expect(useArticleStore.getState().articles).toHaveLength(2);
+    });
+    await act(async () => {});
+    expect(currentUrl).toBe("/feeds/feed-1");
   });
 
   it("does not auto-navigate when articleId is already in URL", () => {

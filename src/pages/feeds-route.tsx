@@ -6,12 +6,14 @@ import { useIsDesktop } from "@/hooks/use-media-query.ts";
 import { usePersistedPanelWidth } from "@/hooks/use-persisted-panel-width.ts";
 import { PANEL_LAYOUT_ID } from "@feedzero/core/utils/constants";
 import { findNextArticle, findPrevArticle } from "@/lib/next-article.ts";
+import type { Article } from "@feedzero/core/types";
 import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable.tsx";
 import { ArticleList } from "@/components/articles/article-list.tsx";
+import { newestArrival, recallListScroll } from "@/lib/list-scroll-memory.ts";
 import { ReaderPanel } from "@/components/reader/reader-panel.tsx";
 import { StageView } from "@/pages/stage-view.tsx";
 import { loadMobileReaderLayer } from "@/components/reader/load-mobile-reader-layer.ts";
@@ -96,6 +98,17 @@ export function FeedsRoute() {
     return Boolean(latestArticleIdRef.current || useArticleStore.getState().selectedArticle);
   }
 
+  /**
+   * Desktop opens a list's first article so the reader pane is not empty,
+   * unless the user already picked one, or is back in a list they were
+   * partway down: opening the first article would scroll the list to the
+   * top to keep it in view.
+   */
+  function shouldAutoOpenFirstArticle(listId: string, loaded: Article[]): boolean {
+    if (!isDesktop || skipAutoSelectRef.current || userHasChosenArticle()) return false;
+    return recallListScroll(listId, newestArrival(loaded)) === 0;
+  }
+
   // Phones open articles in the lazily loaded reader layer. Warm its chunk
   // once the list has shown, so the first article does not wait for it.
   useEffect(() => {
@@ -116,11 +129,10 @@ export function FeedsRoute() {
       // layout would otherwise show an empty reader pane. On mobile the
       // article list is a first-class destination — tapping a feed should
       // land there, not skip past it into the reader.
-      if (!isDesktop) return;
       // The user moved to another feed while this one loaded.
       if (loadedFeedRef.current !== feedId) return;
       const { articles: loaded } = useArticleStore.getState();
-      if (loaded.length > 0 && !userHasChosenArticle() && !skipAutoSelectRef.current) {
+      if (loaded.length > 0 && shouldAutoOpenFirstArticle(feedId, loaded)) {
         navigate(`/feeds/${feedId}/articles/${loaded[0].id}`, {
           replace: true,
         });
@@ -140,7 +152,7 @@ export function FeedsRoute() {
         selectArticle(article);
         lastSyncedArticleIdRef.current = articleId;
       }
-    } else if (isDesktop && !skipAutoSelectRef.current && !userHasChosenArticle()) {
+    } else if (shouldAutoOpenFirstArticle(feedId, articles)) {
       navigate(`/feeds/${feedId}/articles/${articles[0].id}`, {
         replace: true,
       });
