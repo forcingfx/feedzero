@@ -112,6 +112,14 @@ export async function addFeedViaUI(page: Page, url: string) {
  * taps the tab again.
  */
 export async function openFeedDrawer(page: Page): Promise<boolean> {
+  // Scrolling a list down shrinks the tab bar to one button; expand it.
+  const collapsedBar = page.getByRole("button", { name: /, show all tabs$/ });
+  if (await collapsedBar.isVisible({ timeout: 500 }).catch(() => false)) {
+    await collapsedBar.click();
+    await collapsedBar.waitFor({ state: "hidden", timeout: 2000 }).catch(() => {});
+    // The tabs fade back in over 200 ms; a tap mid-fade can miss.
+    await page.waitForTimeout(250);
+  }
   const tabs = page.getByTestId("drawer-handle-strip");
   if (!(await tabs.isVisible({ timeout: 1000 }).catch(() => false))) return false;
 
