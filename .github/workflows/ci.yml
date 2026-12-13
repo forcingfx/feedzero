@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, production]
   # Merge queue refs must produce the required checks (Build, Tests, Coverage)
   # or queued PRs stall waiting on checks that never run.
   merge_group:
