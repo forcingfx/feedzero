@@ -1,7 +1,7 @@
 # End-to-end shipping: design
 
 **Date:** 2026-08-05
-**Status:** approved, pending implementation plan
+**Status:** superseded by ADR 034 (2026-12-13). Merging no longer puts a change live; `/ship` (later `/golive`) was retired. Kept for history.
 **Goal:** one command takes a change from working tree to verified-live in
 under ten minutes, unattended.
 
