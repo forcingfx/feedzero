@@ -2,7 +2,7 @@
 /**
  * Proves that a specific commit is live in production.
  *
- * `/ship` uses this as its last gate. Waiting a fixed interval and declaring
+ * `/release` and `/hotfix` use this as their last gate. Waiting a fixed interval and declaring
  * success is how a green deploy report ends up accompanying stale code; this
  * asks production which commit it is actually serving (via /api/health's
  * `commit` field) and only passes when that is the commit we merged.

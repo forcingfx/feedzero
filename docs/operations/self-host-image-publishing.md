@@ -66,28 +66,25 @@ publishes to GHCR only (zero-config, nothing breaks).
 
 ## Automated releases (`/release`)
 
-`/release` (the Claude skill in `.claude/skills/release/`) cuts a release
-end to end and replaces the old `/new-release`:
+`/release` (the Claude skill in `.claude/skills/release/`) cuts a release.
+Since ADR 034, production and the image follow the `production` branch:
 
-1. **Local skill** — derives the version from conventional commits, drafts +
-   lints the `releases.mjs` entry, runs `build-releases.mjs`, commits and
-   pushes **landing first**, then polls until `feedzero.app/releases.xml`
-   shows the new entry.
-2. **Release PR** — the skill then opens `release/vX.Y.Z` against `main`
-   carrying the `package.json` bump plus the vendored fixture refreshed from
-   the live feed, and arms auto-merge. The bump is verified by the same
-   required checks as any other change (`release-version-sync.test.ts` proves
-   `package.json` equals the feed's newest entry) and merges itself.
-3. **CI (`release-tag.yml`)** — reacts to the *merged* bump: re-checks
-   `package.json` against the live landing feed and the existing tags
+1. **Release PR** — derives the version from conventional commits, drafts and
+   lints the `release-notes.mjs` entry, bumps `package.json`, and opens
+   `release/vX.Y.Z` against `main`. It may auto-merge: `main` is staging.
+   `release-version-sync.test.ts` proves the notes and `package.json` agree.
+2. **Promotion PR** — `main` into `production`, merge commit only. The owner
+   merges it; that merge is the release. `/hotfix` instead opens a PR into
+   `production` from a branch cut from `production`.
+3. **CI (`release-tag.yml`)** — reacts to the push to `production`: checks
+   `package.json` against the notes and the existing tags
    (`scripts/release/tag-decision.mjs`), pushes the `vX.Y.Z` tag, and calls
    the reusable `docker-publish.yml` to publish the multi-arch image.
 
-The four version touchpoints stay locked: landing notes → vendored fixture
-(`release-version-sync.test.ts`) → `package.json` → git tag
-(`docker-publish.yml` drift guard). Because the tag is derived from what is
-on `main` rather than from an operator input, "tagged before the bump landed"
-(v0.11.0, whose image reported 0.9.0 — #211/#212) is no longer expressible.
+Because the tag is derived from what is on `production` rather than from an
+operator input, "tagged before the bump landed" (v0.11.0, whose image
+reported 0.9.0 — #211/#212) is not expressible, and a tag always marks a
+version users ran.
 
 ### Why the bump is a PR and not a CI push
 

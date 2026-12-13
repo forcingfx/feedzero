@@ -58,7 +58,7 @@ function readViteAppVersion(): string | undefined {
  *
  * This is what makes deploy verification exact: most changes ship without a
  * version bump, so `version` cannot answer "is MY change live?" — the commit
- * can. `/ship` polls this until it matches the SHA it merged.
+ * can. `/release` and `/hotfix` poll this until it matches the SHA they promoted.
  *
  * Vercel injects `VERCEL_GIT_COMMIT_SHA` at build time. Self-hosted images
  * have no such variable, so this degrades to "unknown" rather than failing:
