@@ -1,7 +1,7 @@
 # ADR 034: Production Changes Only Through a Release
 
 ## Status
-Proposed (2026-12-13).
+Accepted (2026-12-13).
 
 ## Context
 
