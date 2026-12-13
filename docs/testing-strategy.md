@@ -7,7 +7,7 @@ FeedZero uses a four-tier testing strategy to catch regressions at different lev
 1. **Unit/Integration tests** (Vitest + happy-dom) — Fast, isolated tests for core modules, stores, and component behavior
 2. **Structural assertion tests** (Vitest + React Testing Library) — Verify critical CSS classes, ARIA attributes, and component composition in rendered output
 3. **E2E tests** (Playwright + Chromium) — Exercise the full app in real desktop and mobile browser viewports
-4. **SMOKE tests** (Vitest + node env, run on demand) — Exercise the **live deployed production system** after merge. Catch the class of bug where the code is internally correct (1-3 all pass) but the deployed environment is wrong: config drift, missing env vars, wrong adapter resolved, serverless state not shared across lambdas. See [ADR 011](decisions/011-smoke-tests-in-rgr.md) for the workflow change that codifies SMOKE as step 7 of the RGR cycle.
+4. **SMOKE tests** (Vitest + node env, run on demand) — Exercise the **live deployed production system** after a release promotes the change (ADR 034), or staging via `SMOKE_BASE_URL` after merge. Catch the class of bug where the code is internally correct (1-3 all pass) but the deployed environment is wrong: config drift, missing env vars, wrong adapter resolved, serverless state not shared across lambdas. See [ADR 011](decisions/011-smoke-tests-in-rgr.md) for the workflow change that codifies SMOKE as step 7 of the RGR cycle.
 
 ## Test Pyramid
 
