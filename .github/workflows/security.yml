@@ -67,24 +67,58 @@ jobs:
       # Production deps only, high+ — with dated waivers from
       # audit-exceptions.json so a triaged upstream advisory doesn't freeze
       # every unrelated merge (the pre-2026-08-02 failure mode; PR #242).
+      # On pull requests and pushes this is a required check and fails red.
+      # On the daily schedule it reports through the triage issue instead:
+      # a failed scheduled run emails the owner every day for the same
+      # untriaged advisories, which trained everyone to ignore the email.
       - name: Audit production dependencies (gate with waivers)
-        run: node scripts/audit-gate.mjs
+        id: gate
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        run: |
+          set -o pipefail
+          node scripts/audit-gate.mjs 2>&1 | tee "$RUNNER_TEMP/audit-gate.log"
 
-      - name: File triage issue for new advisories (scheduled runs only)
-        if: failure() && github.event_name == 'schedule'
+      - name: Update triage issue (scheduled runs only)
+        if: github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          gh label create security-audit --force \
-            --description "npm audit advisory needs triage" --color B60205
           existing=$(gh issue list --label security-audit --state open \
             --json number --jq '.[0].number // empty')
-          body="Scheduled audit gate failed on $(date -u +%F). Run \`node scripts/audit-gate.mjs\` locally, then either fix the dependency or add a dated waiver with a reason to audit-exceptions.json. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          if [ "$GATE_OUTCOME" = "success" ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --reason completed \
+                --comment "Audit gate passes again on $(date -u +%F). Run: $RUN_URL"
+            fi
+            exit 0
+          fi
+
+          fingerprint=$(sed -n 's/^FINGERPRINT //p' "$RUNNER_TEMP/audit-gate.log")
+          marker="<!-- audit-fingerprint: ${fingerprint} -->"
+          details=$(grep -E '^(BLOCKING|EXPIRED) ' "$RUNNER_TEMP/audit-gate.log" | sed 's/^/- /')
+          body="Audit gate failed on $(date -u +%F). Fix the dependency, or add a dated waiver with a reason to audit-exceptions.json.
+
+          ${details}
+
+          Run: $RUN_URL
+          ${marker}"
+
+          gh label create security-audit --force \
+            --description "npm audit advisory needs triage" --color B60205
           if [ -z "$existing" ]; then
             gh issue create --label security-audit \
               --title "npm audit: new production advisories need triage" \
               --body "$body"
+            exit 0
+          fi
+          last=$(gh issue view "$existing" --json body,comments \
+            --jq '[.body] + [.comments[].body] | map(select(contains("audit-fingerprint"))) | last // ""')
+          if printf '%s' "$last" | grep -qF -- "$marker"; then
+            echo "Same advisories as the last notice; not posting again."
           else
             gh issue comment "$existing" --body "$body"
           fi

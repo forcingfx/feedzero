@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  auditFingerprint,
   collectAdvisories,
   evaluateAudit,
 } from "../../scripts/audit-gate.mjs";
@@ -129,5 +130,26 @@ describe("evaluateAudit", () => {
       new Date("2026-08-02T12:00:00Z"),
     );
     expect(result.ok).toBe(true);
+  });
+});
+
+// The scheduled run posts to the triage issue only when this fingerprint
+// changes, so an untriaged advisory produces one notice, not one a day.
+describe("auditFingerprint", () => {
+  const advisory = (id: string) => ({ id, package: "p", severity: "high", title: "t", url: "u" });
+  const waiver = { advisory: "x", package: "p", expires: "2026-01-01", reason: "r" };
+
+  it("is the sorted ids of blocking and expired advisories", () => {
+    const fp = auditFingerprint({
+      ok: false,
+      blocking: [advisory("GHSA-b"), advisory("GHSA-a")],
+      waived: [{ ...advisory("GHSA-w"), waiver }],
+      expired: [{ ...advisory("GHSA-c"), waiver }],
+    });
+    expect(fp).toBe("GHSA-a,GHSA-b,GHSA-c");
+  });
+
+  it("is empty when nothing blocks", () => {
+    expect(auditFingerprint({ ok: true, blocking: [], waived: [], expired: [] })).toBe("");
   });
 });
