@@ -1,4 +1,10 @@
-import { test, expect, addFeedViaUI, selectFeedInSidebar } from "./fixtures";
+import {
+  test,
+  expect,
+  addFeedViaUI,
+  selectFeedInSidebar,
+  clickRefreshAll,
+} from "./fixtures";
 import {
   SAMPLE_RSS,
   SAMPLE_RSS_UPDATED,
@@ -43,8 +49,7 @@ test.describe("Feed refresh", () => {
     // Switch the response to updated RSS with a new article
     feedResponse = SAMPLE_RSS_UPDATED;
 
-    // Click refresh all
-    await page.getByRole("button", { name: "Refresh" }).click({ force: true });
+    await clickRefreshAll(page);
     await page.waitForTimeout(2000);
 
     // After refresh, articles in DB are updated but the article store
@@ -132,7 +137,7 @@ test.describe("Feed refresh", () => {
     const countBefore = await page.locator('[role="option"]').count();
 
     // Refresh with the same feed content
-    await page.getByRole("button", { name: "Refresh" }).click({ force: true });
+    await clickRefreshAll(page);
     await page.waitForTimeout(2000);
 
     // Count after refresh — should be the same (no duplicates)

@@ -250,6 +250,35 @@ export async function waitForRefreshIdle(page: Page) {
 }
 
 /**
+ * Press "Refresh all" on either viewport.
+ *
+ * On a phone the control lives in the feed drawer, which closes after a
+ * feed is picked. A bare `getByRole("button", { name: "Refresh" })` still
+ * resolves to it there, so the click raced the drawer's close animation and
+ * failed with "Element is outside of the viewport" about half the time under
+ * CI load. Let the drawer finish closing, open it again, then click.
+ * `openSidebar` is not enough here: it treats feed rows that are still
+ * sliding out as an open drawer and returns early.
+ */
+export async function clickRefreshAll(page: Page) {
+  const desktopRefresh = page.getByRole("button", {
+    name: "Refresh",
+    exact: true,
+  });
+  if (await desktopRefresh.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await desktopRefresh.click();
+    return;
+  }
+
+  await page
+    .getByTestId("drawer-content")
+    .waitFor({ state: "hidden", timeout: 5000 })
+    .catch(() => {});
+  await openFeedDrawer(page);
+  await page.getByTestId("drawer-refresh-all").click();
+}
+
+/**
  * Extended test fixture that provides a page with onboarding skipped
  * and the app loaded at /feeds.
  */
