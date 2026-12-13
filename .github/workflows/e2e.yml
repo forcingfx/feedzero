@@ -1,11 +1,18 @@
 name: E2E
 
-# E2E runs on push to main only — NOT on pull_request.
+# E2E runs on push to main and production, and on pull requests that change
+# the E2E suite itself. Other PRs do not run it.
 #
 # Why: PR feedback loop must stay under ~3 minutes. Tests + Build run on PRs
 # and gate merge via the branch-protection ruleset. E2E is the safety net
 # for what actually shipped to main; if it fails, Vercel "Promote previous
 # deployment" rolls back in <60 seconds (see docs/internal/runbook.md).
+#
+# The exception: a PR that edits tests/e2e/, the Playwright config or this
+# file is changing the net itself, and only E2E can check that. Without it, a
+# broken spec showed up only after merge, as a red run on every push
+# (2026-12-13: seven in a row, fixed by #414). Pinned by
+# tests/scripts/e2e-workflow-triggers.test.ts.
 #
 # Cost trade-off: a regression in main can briefly reach production before
 # the post-merge E2E finishes. Acceptable because:
@@ -22,6 +29,11 @@ name: E2E
 on:
   push:
     branches: [main, production]
+  pull_request:
+    paths:
+      - "tests/e2e/**"
+      - "playwright.config.js"
+      - ".github/workflows/e2e.yml"
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -97,7 +109,8 @@ jobs:
     name: File tracking issue on E2E failure
     runs-on: ubuntu-latest
     needs: e2e
-    if: failure()
+    # A red PR is already visible on the PR; the issue is for the post-merge net.
+    if: failure() && github.event_name == 'push'
     permissions:
       issues: write
     steps:
