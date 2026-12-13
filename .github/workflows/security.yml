@@ -2,9 +2,9 @@ name: Security
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, production]
   push:
-    branches: [main]
+    branches: [main, production]
   # Merge queue refs must produce this required check or queued PRs stall.
   merge_group:
   schedule:

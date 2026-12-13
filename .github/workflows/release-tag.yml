@@ -1,7 +1,7 @@
 name: Tag + publish release
 
 # Cuts the git tag and publishes the Docker image once a version bump has
-# LANDED on main — it never writes to main itself.
+# been PROMOTED to `production` (ADR 034) — it never writes to a branch.
 #
 # Why not a workflow that bumps and pushes (the old release.yml): this
 # repository is user-owned, so the "main protection" ruleset cannot grant
@@ -14,17 +14,19 @@ name: Tag + publish release
 # So the bump travels the same road as every other change: the /release
 # skill opens a release PR, the full required-check gauntlet runs on it
 # (including the version-lock test), it merges, and THIS workflow reacts to
-# the merged result. The tag can only be minted from the package.json that
-# is actually on main, which structurally prevents the "tagged before the
+# the promoted result. The tag can only be minted from the package.json that
+# is actually on `production`, which structurally prevents the "tagged before the
 # bump landed" drift that made v0.11.0's image report 0.9.0 (#211/#212).
 #
-# Tag pushes are unaffected by the ruleset (it targets the default branch,
-# not refs/tags), so GITHUB_TOKEN is sufficient here.
+# Tag pushes are unaffected by the branch rulesets (they target `main` and
+# `production`, not refs/tags), so GITHUB_TOKEN is sufficient here.
 on:
+  # `production`, not `main`: a tag marks what users run (ADR 034). A version
+  # bump merged to `main` sits on staging until it is promoted.
   push:
-    branches: [main]
+    branches: [production]
     paths: ['package.json']
-  # Recovery hatch: re-run against current main if a tag push failed
+  # Recovery hatch: run it on the `production` branch if a tag push failed
   # transiently. The decision logic is idempotent — an existing tag is a
   # quiet no-op, never a failure.
   workflow_dispatch:
@@ -39,7 +41,7 @@ permissions:
 
 jobs:
   decide:
-    name: Decide whether main is a new release
+    name: Decide whether production is a new release
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
