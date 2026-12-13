@@ -21,7 +21,7 @@ name: E2E
 # so silent rust is structurally impossible.
 on:
   push:
-    branches: [main]
+    branches: [main, production]
 
 concurrency:
   group: e2e-${{ github.ref }}

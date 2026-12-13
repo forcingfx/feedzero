@@ -39,6 +39,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # ADR 034: the release chain runs on `production`, where every
+          # version is already tagged; `main` can hold a pending bump.
+          ref: production
           # Tag list must be complete for the tag-decision no-op assertion.
           fetch-depth: 0
 
@@ -46,7 +49,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Tag decision is a quiet no-op on an already-released main
+      - name: Tag decision is a quiet no-op on an already-released production
         run: |
           set -euo pipefail
           node scripts/release/tag-decision.mjs > /tmp/decision.txt

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Decides whether the version currently on main is a new release to tag.
+ * Decides whether the version currently on `production` is a new release to
+ * tag (ADR 034: a tag marks what users run).
  *
- * The tag is derived from what is actually ON main — never from an
+ * The tag is derived from what is actually ON the checked-out branch — never from an
  * operator-supplied version. v0.11.0 was tagged before its bump landed and
  * the published image reported 0.9.0 (#211/#212); a tag that can only be
  * minted from the merged package.json cannot reproduce that.
