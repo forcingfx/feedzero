@@ -63,7 +63,7 @@ describe("handleHealthRequest", () => {
 /**
  * Deploy verification needs to answer "is MY change live?" exactly, not
  * approximately. Version alone cannot: most changes ship without a version
- * bump. The commit can, so /ship polls health until it reports the SHA it
+ * bump. The commit can, so /golive polls health until it reports the SHA it
  * just merged (scripts/ship/verify-deploy.mjs).
  */
 describe("handleHealthRequest — deployed commit", () => {

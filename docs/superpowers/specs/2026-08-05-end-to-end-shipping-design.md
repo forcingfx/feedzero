@@ -43,7 +43,7 @@ on an ordinary day rather than during a release.
 
 ## Part 1 — The ship loop
 
-`/ship` runs the whole path unattended:
+`/golive` (originally named `/ship`) runs the whole path unattended:
 
 1. **Local gate** (~40 s): `npx tsc --noEmit` plus the tests covering the
    change. Failures cost nothing — nothing has left the machine.
@@ -154,7 +154,7 @@ stderr, and no `process.env` reads (which would pull runner variables into
 
 ## Error handling
 
-- `/ship` fails fast and loud at the local gate; nothing is pushed.
+- `/golive` fails fast and loud at the local gate; nothing is pushed.
 - A red required check leaves the PR open with auto-merge armed; it lands if
   a later push turns it green, and never lands red.
 - Live verification failure after merge reports loudly and links the

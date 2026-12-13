@@ -1,10 +1,10 @@
 ---
-name: ship
+name: golive
 description: Take a change from working tree to verified-live production, unattended, in under ten minutes. Local gate, PR, CI, auto-merge, then prove the exact commit is serving traffic.
 argument-hint: "[commit subject] [--draft to stop before auto-merge]"
 ---
 
-# /ship
+# /golive
 
 One command from working tree to verified production. Nothing here weakens
 verification: all seven required checks still gate the merge. What is removed
