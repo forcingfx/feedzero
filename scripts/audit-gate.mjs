@@ -74,6 +74,18 @@ export function evaluateAudit(auditReport, exceptions, today) {
   return { ok: blocking.length === 0 && expired.length === 0, blocking, waived, expired };
 }
 
+/**
+ * Stable identity of what needs triage: the sorted ids of blocking and
+ * expired advisories. The scheduled workflow compares it with the last one
+ * posted, so the same untriaged set is reported once, not every day.
+ */
+export function auditFingerprint(result) {
+  return [...result.blocking, ...result.expired]
+    .map((a) => a.id)
+    .sort()
+    .join(",");
+}
+
 function runCli() {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -121,6 +133,7 @@ function runCli() {
   }
 
   if (!result.ok) {
+    console.log(`FINGERPRINT ${auditFingerprint(result)}`);
     console.error(
       "\nAudit gate failed. Fix the dependency, or add a dated waiver with a " +
         "reason to audit-exceptions.json (see scripts/audit-gate.mjs).",
