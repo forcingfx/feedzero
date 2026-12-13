@@ -62,10 +62,15 @@ describe.skipIf(SKIP)("production /api/feedback (live)", () => {
     await expect(res.json()).resolves.toMatchObject({ ok: false });
   }, 15_000);
 
-  it("answers a non-POST as JSON rather than plain text", async () => {
+  // On Vercel a method the wrapper does not export is refused by the
+  // platform before the handler runs, so the 405 carries no JSON body. That
+  // is deliberate: the routing contract in tests/server.test.ts forbids
+  // wrappers from exporting unsupported methods. The feedback dialog only
+  // POSTs, so it never meets this response; the JSON 405 from the shared
+  // handler is covered for Hono and Vite by the unit suite.
+  it("refuses a non-POST with 405", async () => {
     const res = await fetch(`${BASE_URL}/api/feedback`, { method: "GET" });
 
     expect(res.status).toBe(405);
-    expect(res.headers.get("content-type")).toContain("application/json");
   }, 15_000);
 });
