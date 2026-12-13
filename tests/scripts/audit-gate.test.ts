@@ -137,13 +137,14 @@ describe("evaluateAudit", () => {
 // changes, so an untriaged advisory produces one notice, not one a day.
 describe("auditFingerprint", () => {
   const advisory = (id: string) => ({ id, package: "p", severity: "high", title: "t", url: "u" });
+  const waiver = { advisory: "x", package: "p", expires: "2026-01-01", reason: "r" };
 
   it("is the sorted ids of blocking and expired advisories", () => {
     const fp = auditFingerprint({
       ok: false,
       blocking: [advisory("GHSA-b"), advisory("GHSA-a")],
-      waived: [advisory("GHSA-w")],
-      expired: [advisory("GHSA-c")],
+      waived: [{ ...advisory("GHSA-w"), waiver }],
+      expired: [{ ...advisory("GHSA-c"), waiver }],
     });
     expect(fp).toBe("GHSA-a,GHSA-b,GHSA-c");
   });

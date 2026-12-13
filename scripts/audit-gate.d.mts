@@ -29,3 +29,5 @@ export function evaluateAudit(
   exceptions: AuditException[],
   today: Date,
 ): AuditVerdict;
+/** Sorted ids of blocking and expired advisories, comma-joined; "" when none. */
+export function auditFingerprint(result: AuditVerdict): string;
