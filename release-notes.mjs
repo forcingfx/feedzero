@@ -32,6 +32,39 @@
  */
 export const releases = [
   {
+    version: "0.19.0",
+    date: "2026-12-16T08:11:26Z",
+    title: "Text that follows your device, and a roomier phone layout",
+    subtitle:
+      "Text now follows your device's text size, the article list shows previews, phones lose the header bar, and Settings splits into Reading, List and Library.",
+    affects: ["mobile", "reading"],
+    added: [
+      "Added support for your device's text size. The whole app scales with it, and Medium now means your device's size.",
+      "Added up to two lines of preview text under each article title in the list. Settings, List, Show article preview turns them off.",
+      "Added a List size setting for the article list, separate from the reader's text size.",
+      "Added an Image position setting that puts each row's image on the left or the right.",
+      "Added an Aa menu in the reader to change text size, line spacing and width without leaving the article.",
+      "Added an offer to always open a feed in full text, shown once per feed after you tap Full text on a second article from it.",
+      "Added a live preview of article text to the reading settings.",
+    ],
+    changed: [
+      "Removed the header bar on phones. The article list names the view, a floating button holds the view options, and a thin bar at the top shows sync progress.",
+      "Changed the Feeds tab on phones to return to the feed list you last read. A second tap opens the feed drawer.",
+      "Split Settings into Reading, List and Library tabs, and moved the Signal settings onto the Signal page.",
+      "Made Settings reopen on the tab and scroll position you left.",
+      "Made reader controls and feed drawer rows larger on phones.",
+      "Changed list times to relative times, such as 7m ago.",
+    ],
+    fixed: [
+      "Fixed collapsed folders opening again after a reload.",
+      "Fixed the Settings page scrolling sideways on phones.",
+      "Fixed the header naming the last article read after the reader was closed on a phone.",
+      "Fixed the reading width setting not changing its preview.",
+      "Fixed a crafted feed being able to slow the app down with two XML parser flaws.",
+      "Updated DOMPurify and cross-spawn to versions without known security advisories.",
+    ],
+  },
+  {
     version: "0.18.1",
     date: "2026-11-10T15:00:07Z",
     title: "Smoother first article on phones",
