@@ -841,3 +841,39 @@ describe("Parser", () => {
     });
   });
 });
+
+// feedsmith 3 returns Atom text constructs as { value, type } objects and
+// dc:creator as a list. These pin the edge cases the main suite skips.
+describe("Parser: feedsmith 3 shapes", () => {
+  const atomEntry = (inner) => `<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>F</title><id>urn:f</id>
+<updated>2026-01-01T00:00:00Z</updated>
+<entry><title>E</title><id>urn:e</id><updated>2026-01-02T00:00:00Z</updated>${inner}</entry>
+</feed>`;
+
+  it("uses the summary when <content> is out of line (src only)", () => {
+    const xml = atomEntry(
+      '<content src="https://x.test/body"/><summary>Short text</summary>',
+    );
+    const [article] = unwrap(parse(xml, "https://x.test/feed")).articles;
+    expect(article.content).toContain("Short text");
+    expect(article.content).not.toContain("[object Object]");
+  });
+
+  it("keeps the markup of XHTML content", () => {
+    const xml = atomEntry(
+      '<content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Body <b>bold</b></p></div></content>',
+    );
+    const [article] = unwrap(parse(xml, "https://x.test/feed")).articles;
+    expect(article.content).toContain("<b>bold</b>");
+  });
+
+  it("takes the first dc:creator when an item names several", () => {
+    const rss = `<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>
+<title>R</title><link>https://r.test</link><description>d</description>
+<item><title>i</title><guid>g</guid><dc:creator>Jane</dc:creator><dc:creator>Joe</dc:creator></item>
+</channel></rss>`;
+    const [article] = unwrap(parse(rss, "https://r.test/feed")).articles;
+    expect(article.author).toBe("Jane");
+  });
+});

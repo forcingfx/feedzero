@@ -1,4 +1,5 @@
 import { parseFeed } from "feedsmith";
+import type { AnyFeed } from "feedsmith";
 import { ok, err } from "../../../packages/core/src/utils/result";
 import type { Result } from "../../../packages/core/src/utils/result";
 import { sanitize } from "./sanitizer.ts";
@@ -72,7 +73,8 @@ export function parse(text: string, feedUrl: string): Result<ParseResult> {
   }
 }
 
-type FeedsmithResult = ReturnType<typeof parseFeed>;
+/** feedsmith leaves dates as the strings found in the feed unless asked to parse them. */
+type FeedsmithResult = AnyFeed<string>;
 
 function mapToParseResult(
   result: FeedsmithResult,
@@ -118,8 +120,8 @@ function mapRssFeed(
     const fullContent = stripNoneArtifact(contentEncoded || description || "");
     const summary = stripNoneArtifact(description || "");
 
-    // Author: prefer dc:creator, then authors array
-    const dcCreator = item.dc?.creator;
+    // Author: prefer the first dc:creator, then authors array
+    const dcCreator = item.dc?.creators?.[0];
     const authorFromList = item.authors?.[0];
     const author =
       dcCreator ||
@@ -151,22 +153,24 @@ function mapAtomFeed(
   const atomFeed = feed as Extract<FeedsmithResult, { format: "atom" }>["feed"];
 
   const parsedFeed: ParsedFeed = {
-    title: decodeEntities(atomFeed.title || "") || feedUrl,
-    description: decodeEntities(atomFeed.subtitle || ""),
+    title: decodeEntities(atomText(atomFeed.title)) || feedUrl,
+    description: decodeEntities(atomText(atomFeed.subtitle)),
     siteUrl: findLink(atomFeed.links, "alternate") || "",
     url: feedUrl,
   };
 
   const articles: ParsedArticle[] = (atomFeed.entries || []).map((entry) => {
-    const entryTitle = decodeEntities(entry.title || "") || "Untitled";
+    const entryTitle = decodeEntities(atomText(entry.title)) || "Untitled";
+    const summary = atomText(entry.summary);
+    const body = atomText(entry.content) || summary;
     return {
       title: entryTitle,
       link: findLink(entry.links, "alternate") || findLink(entry.links) || "",
-      content: sanitize(cleanFeedContent(decodeEntities(entry.content || entry.summary || ""), entryTitle)),
-      summary: sanitize(cleanFeedContent(decodeEntities(entry.summary || ""), entryTitle)),
+      content: sanitize(cleanFeedContent(decodeEntities(body), entryTitle)),
+      summary: sanitize(cleanFeedContent(decodeEntities(summary), entryTitle)),
       author: decodeEntities(entry.authors?.[0]?.name || ""),
       publishedAt: parseDate(entry.published || entry.updated),
-      imageUrl: pickItemImage(entry, entry.content || entry.summary || ""),
+      imageUrl: pickItemImage(entry, body),
       guid: entry.id || findLink(entry.links) || "",
     };
   });
@@ -212,6 +216,15 @@ function mapJsonFeed(
   });
 
   return ok({ feed: parsedFeed, articles });
+}
+
+/**
+ * The text of an Atom text construct (title, subtitle, summary) or of
+ * `<content>`. feedsmith 3 returns these as `{ value, type }` objects;
+ * out-of-line content (`<content src>`) has no value and reads as "".
+ */
+function atomText(construct: { value?: string } | undefined): string {
+  return construct?.value ?? "";
 }
 
 function findLink(
