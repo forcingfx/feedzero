@@ -32,6 +32,20 @@
  */
 export const releases = [
   {
+    version: "0.19.1",
+    date: "2026-12-16T13:43:42Z",
+    title: "Cleaner author names and a counting fix",
+    subtitle:
+      "Author names written with an email address now show the name alone, and the smart filter preview counts one article correctly.",
+    changed: [
+      "Updated the feed parser, feedsmith, to version 3.",
+    ],
+    fixed: [
+      "Fixed author names in RSS feeds that write the author as an email address followed by the name in brackets, which now show the name alone.",
+      "Fixed the smart filter preview, which said \"1 article match\" instead of \"1 article matches\".",
+    ],
+  },
+  {
     version: "0.19.0",
     date: "2026-12-16T08:11:26Z",
     title: "Text that follows your device, and a roomier phone layout",
