@@ -142,7 +142,8 @@ test.describe("Import recovery — placeholder for rate-limited URLs", () => {
     phase = "recovered";
     await page.keyboard.press("r");
 
-    await expect(page.getByText("Rate-Limited Feed")).toBeVisible({
+    // The feed title also appears on every article row, so match the first.
+    await expect(page.getByText("Rate-Limited Feed").first()).toBeVisible({
       timeout: 15000,
     });
     await expect(page.getByTestId("failed-feed-indicator")).toHaveCount(0);

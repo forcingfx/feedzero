@@ -3,12 +3,50 @@
   <title>FeedZero Release Notes</title>
   <subtitle>What changed in FeedZero.</subtitle>
   <id>feedzero:changelog</id>
-  <updated>2026-11-10T15:00:07Z</updated>
+  <updated>2026-12-16T08:11:26Z</updated>
   <link rel="self" href="https://feedzero.app/releases.xml" />
   <link rel="alternate" type="text/html" href="https://feedzero.app/#releases" />
   <author>
     <name>FeedZero</name>
   </author>
+  <entry>
+    <id>feedzero:release:0.19.0</id>
+    <title>v0.19.0: Text that follows your device, and a roomier phone layout</title>
+    <link rel="alternate" href="https://feedzero.app/#releases" />
+    <published>2026-12-16T08:11:26Z</published>
+    <updated>2026-12-16T08:11:26Z</updated>
+    <summary>Text now follows your device's text size, the article list shows previews, phones lose the header bar, and Settings splits into Reading, List and Library.</summary>
+    <content type="html"><![CDATA[<p>Text now follows your device's text size, the article list shows previews, phones lose the header bar, and Settings splits into Reading, List and Library.</p>
+<h3>Added</h3>
+<ul>
+  <li>Added support for your device's text size. The whole app scales with it, and Medium now means your device's size.</li>
+  <li>Added up to two lines of preview text under each article title in the list. Settings, List, Show article preview turns them off.</li>
+  <li>Added a List size setting for the article list, separate from the reader's text size.</li>
+  <li>Added an Image position setting that puts each row's image on the left or the right.</li>
+  <li>Added an Aa menu in the reader to change text size, line spacing and width without leaving the article.</li>
+  <li>Added an offer to always open a feed in full text, shown once per feed after you tap Full text on a second article from it.</li>
+  <li>Added a live preview of article text to the reading settings.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+  <li>Removed the header bar on phones. The article list names the view, a floating button holds the view options, and a thin bar at the top shows sync progress.</li>
+  <li>Changed the Feeds tab on phones to return to the feed list you last read. A second tap opens the feed drawer.</li>
+  <li>Split Settings into Reading, List and Library tabs, and moved the Signal settings onto the Signal page.</li>
+  <li>Made Settings reopen on the tab and scroll position you left.</li>
+  <li>Made reader controls and feed drawer rows larger on phones.</li>
+  <li>Changed list times to relative times, such as 7m ago.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+  <li>Fixed collapsed folders opening again after a reload.</li>
+  <li>Fixed the Settings page scrolling sideways on phones.</li>
+  <li>Fixed the header naming the last article read after the reader was closed on a phone.</li>
+  <li>Fixed the reading width setting not changing its preview.</li>
+  <li>Fixed a crafted feed being able to slow the app down with two XML parser flaws.</li>
+  <li>Updated DOMPurify and cross-spawn to versions without known security advisories.</li>
+</ul>]]></content>
+    <author><name>FeedZero</name></author>
+  </entry>
   <entry>
     <id>feedzero:release:0.18.1</id>
     <title>v0.18.1: Smoother first article on phones</title>
