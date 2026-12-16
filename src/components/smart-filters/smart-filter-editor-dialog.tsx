@@ -220,7 +220,7 @@ export function SmartFilterEditorDialog() {
             className="text-sm text-muted-foreground"
           >
             <span className="font-medium text-foreground">{matchCount}</span>{" "}
-            article{matchCount === 1 ? "" : "s"} match currently.
+            {matchCount === 1 ? "article matches" : "articles match"} currently.
           </div>
 
           {!validation.ok && (
