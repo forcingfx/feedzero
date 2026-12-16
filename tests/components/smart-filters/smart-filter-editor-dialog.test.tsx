@@ -240,6 +240,30 @@ describe("SmartFilterEditorDialog", () => {
 
     const preview = screen.getByTestId("smart-filter-preview-count");
     expect(preview.textContent).toMatch(/^2\b/);
+    expect(preview.textContent).toBe("2 articles match currently.");
+  });
+
+  it("preview count reads as a singular sentence when one article matches", async () => {
+    useArticleStore.setState({
+      articlesByFeedId: {
+        f1: [
+          article({ id: "a1", title: "AI rules" }),
+          article({ id: "a2", title: "Sports update" }),
+        ],
+      },
+    });
+    useSmartFilterStore.setState({ editorOpen: true, editorTarget: null });
+    renderEditor();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("add-child-0"));
+    await user.click(screen.getByText("Condition"));
+    const rows = await screen.findAllByTestId("condition-row");
+    await user.type(within(rows[0]).getByLabelText("Value"), "Sports");
+
+    expect(screen.getByTestId("smart-filter-preview-count").textContent).toBe(
+      "1 article matches currently.",
+    );
   });
 
   it("renders condition rows for an existing filter's rule", () => {
